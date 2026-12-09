@@ -34,3 +34,41 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## FacultyFinder backend
+
+The backend uses Supabase Route Handlers and server-side authorization. Supabase
+table definitions, RLS policies, migration instructions, and auth setup are in
+[`supabase/README.md`](./supabase/README.md).
+
+### Environment
+
+Set these in `.env.local` and in the deployment environment:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server only; never expose to browser code)
+- `GEMINI_API_KEY` (server only)
+- `GEMINI_MODEL` (optional; defaults to `gemini-2.5-flash`)
+- `FACULTY_DATA_SOURCE=mock` to use fictional sample records
+- `FACULTY_ATTENDANCE_PROVIDER=mock` to simulate campus presence
+
+The default faculty data source is Supabase. If no attendance provider is
+configured, presence is reported as unknown; no biometric hardware is assumed.
+
+### API routes
+
+- `GET /api/faculty?q=&department_id=&expertise=&limit=&offset=`
+- `GET /api/faculty/search?q=&department_id=&expertise=&limit=&offset=`
+- `POST /api/faculty/search` accepts `{ "q": "...", "department_id": "...", "expertise": "...", "limit": 20, "offset": 0 }`
+- `GET /api/faculty/:facultyId`
+- `GET /api/faculty/:facultyId/availability`
+- `GET /api/faculty/:facultyId/presence`
+- `GET|POST /api/student/queries`
+
+Successful API responses use `{ "data": ..., "error": null }`; errors use
+`{ "data": null, "error": { "code": "...", "message": "..." } }`.
+Search success is `{ "data": { "results": [] }, "error": null }`; search
+failures use `{ "data": null, "error": { "code": "SEARCH_FAILED", "message": "Unable to search faculty" } }`.
+
+Run backend checks with `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
