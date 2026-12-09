@@ -8,7 +8,7 @@ import {
 } from "@/lib/http/json";
 
 export async function GET() {
-  const result = await authorizeRequest(["admin"]);
+  const result = await authorizeRequest();
   if (!result.ok) return result.response;
 
   const { data, error } = await result.actor.supabase

@@ -1,4 +1,7 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { mockPresence } from "@/lib/data/mock-faculty";
+import type { Database } from "@/lib/supabase/database.types";
+import { normalizePresence } from "@/lib/services/presence-status";
 
 export type PresenceStatus = "present" | "not_present" | "unknown";
 
@@ -7,37 +10,88 @@ export type FacultyPresence = {
   status: PresenceStatus;
   location: string | null;
   checked_in_at: string | null;
+  expires_at: string | null;
+  expired: boolean;
   source: "mock" | "unconfigured";
 };
 
+export type AttendanceResult =
+  | { ok: true; presence: FacultyPresence }
+  | { ok: false; error: { code: string } };
+
 export interface AttendanceProvider {
-  getPresence(facultyProfileId: string): Promise<FacultyPresence>;
+  getPresence(
+    facultyProfileId: string,
+    supabase?: SupabaseClient<Database>
+  ): Promise<AttendanceResult>;
 }
 
 class MockAttendanceProvider implements AttendanceProvider {
-  async getPresence(facultyProfileId: string): Promise<FacultyPresence> {
+  async getPresence(
+    facultyProfileId: string,
+    supabase?: SupabaseClient<Database>
+  ): Promise<AttendanceResult> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("faculty_presence")
+        .select("status, location, checked_in_at, expires_at")
+        .eq("faculty_profile_id", facultyProfileId)
+        .maybeSingle();
+
+      if (error) return { ok: false, error: { code: error.code } };
+      if (data) {
+        return { ok: true, presence: normalizePresence(facultyProfileId, data, "mock") };
+      }
+    }
+
     const presence = mockPresence.find(
       (record) => record.faculty_profile_id === facultyProfileId
     );
 
     return {
-      faculty_profile_id: facultyProfileId,
-      status: presence?.status ?? "unknown",
-      location: presence?.location ?? null,
-      checked_in_at: presence?.checked_in_at ?? null,
-      source: "mock",
+      ok: true,
+      presence: {
+        faculty_profile_id: facultyProfileId,
+        status: presence?.status ?? "unknown",
+        location: presence?.location ?? null,
+        checked_in_at: presence?.checked_in_at ?? null,
+        expires_at: null,
+        expired: false,
+        source: "mock",
+      },
     };
   }
 }
 
 class UnconfiguredAttendanceProvider implements AttendanceProvider {
-  async getPresence(facultyProfileId: string): Promise<FacultyPresence> {
+  async getPresence(
+    facultyProfileId: string,
+    supabase?: SupabaseClient<Database>
+  ): Promise<AttendanceResult> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("faculty_presence")
+        .select("status, location, checked_in_at, expires_at")
+        .eq("faculty_profile_id", facultyProfileId)
+        .maybeSingle();
+
+      if (error) return { ok: false, error: { code: error.code } };
+      if (data) {
+        return { ok: true, presence: normalizePresence(facultyProfileId, data, "unconfigured") };
+      }
+    }
+
     return {
-      faculty_profile_id: facultyProfileId,
-      status: "unknown",
-      location: null,
-      checked_in_at: null,
-      source: "unconfigured",
+      ok: true,
+      presence: {
+        faculty_profile_id: facultyProfileId,
+        status: "unknown",
+        location: null,
+        checked_in_at: null,
+        expires_at: null,
+        expired: false,
+        source: "unconfigured",
+      },
     };
   }
 }

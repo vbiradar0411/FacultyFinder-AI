@@ -9,7 +9,7 @@ import {
 } from "@/lib/http/json";
 
 export async function GET(request: Request) {
-  const result = await authorizeRequest(["admin"]);
+  const result = await authorizeRequest();
   if (!result.ok) return result.response;
 
   const buildingId = new URL(request.url).searchParams.get("building_id");

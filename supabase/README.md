@@ -41,6 +41,9 @@ departments/buildings; provision those through trusted server-side operations.
 The follow-up migration adds admin-only faculty verification and campus write
 policies. The search/query migration adds a verified-faculty search function
 and student query history.
+The presence migration stores expiring live status and GPS; the follow-up
+presence permissions migration prevents authenticated clients from selecting
+precise latitude/longitude columns directly.
 
 ## Authentication setup
 
@@ -71,6 +74,10 @@ choose their role during signup.
   `PATCH|DELETE /api/faculty/availability/:availabilityId` manage only their
   own availability.
 - `PATCH /api/admin/faculty/:facultyProfileId/verification` verifies faculty.
+- `GET /api/admin/faculty/verification` lists unverified faculty awaiting review.
+- `POST /api/admin/faculty/import` previews/imports CSV rows and sends account invitations.
+- `POST /api/faculty/:facultyId/reports` submits a faculty report;
+  `GET|PATCH /api/admin/faculty/reports` supports administrator review.
 - `PATCH /api/admin/profiles/:profileId/role` assigns account roles.
 - `/api/admin/campus/buildings` and `/api/admin/campus/rooms` provide
   admin-only listing and creation; item routes support updates and deletion.

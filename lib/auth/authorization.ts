@@ -28,9 +28,12 @@ export async function authorizeRequest(
   } = await supabase.auth.getUser();
 
   if (authError) {
+    const unauthenticated = authError.name === "AuthSessionMissingError";
     return {
       ok: false,
-      response: apiError("Authentication failed.", 401, "authentication_failed"),
+      response: unauthenticated
+        ? apiError("Authentication required.", 401, "unauthenticated")
+        : apiError("Authentication failed.", 401, "authentication_failed"),
     };
   }
 

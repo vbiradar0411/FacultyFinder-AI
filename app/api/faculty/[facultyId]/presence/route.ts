@@ -21,6 +21,10 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!faculty.ok) return databaseErrorResponse(faculty.error);
   if (!faculty.data) return apiError("Faculty profile not found.", 404, "not_found");
 
-  const presence = await createAttendanceProvider().getPresence(facultyId);
-  return apiSuccess({ presence });
+  const presence = await createAttendanceProvider().getPresence(
+    facultyId,
+    authorization.actor.supabase
+  );
+  if (!presence.ok) return databaseErrorResponse(presence.error);
+  return apiSuccess({ presence: presence.presence });
 }

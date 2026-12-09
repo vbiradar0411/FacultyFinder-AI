@@ -128,6 +128,30 @@ export type Database = {
           created_at?: string;
         }
       >;
+      faculty_presence: Table<
+        {
+          faculty_profile_id: string;
+          status: "present" | "not_present" | "unknown";
+          location: string | null;
+          checked_in_at: string | null;
+          expires_at: string | null;
+          latitude: number | null;
+          longitude: number | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          faculty_profile_id: string;
+          status?: "present" | "not_present" | "unknown";
+          location?: string | null;
+          checked_in_at?: string | null;
+          expires_at?: string | null;
+          latitude?: number | null;
+          longitude?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
       student_saved_faculty: Table<
         {
           student_profile_id: string;
